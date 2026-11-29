@@ -9,6 +9,7 @@ import PlanningPage from '../pages/PlanningPage'
 import PartageePage from '../pages/PartageePage'
 import NutritionPage from '../pages/NutritionPage'
 import CavePage from '../pages/CavePage'
+import CocktailsPage from '../pages/CocktailsPage'
 
 const VERT = '#2F6B4A'
 const VERT_FONCE = '#1F4A33'
@@ -24,6 +25,7 @@ const ICONS = {
   partage:      'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 2.7-5 6-5s6 2 6 5M14 15.3c.6-.2 1.3-.3 2-.3 3.3 0 6 2 6 5',
   nutrition:    'M12 21c-4.5 0-8-3.4-8-8 0-5 4-9 8-10 4 1 8 5 8 10 0 4.6-3.5 8-8 8ZM12 8v13M12 14c-2 0-3.5-1-4-3M12 12c2 0 3.5-1 4-3',
   cave:         'M8 3h8v5a4 4 0 0 1-8 0V3ZM12 12v9M8 21h8M8 6h8',
+  cocktails:    'M3 4h18l-9 9-9-9ZM12 13v8M8 21h8M16.5 2.5 14 7',
   plus:         'M5 12h.01M12 12h.01M19 12h.01',
 }
 
@@ -44,6 +46,7 @@ const MAIN = [
 ]
 const MORE = [
   { id: 'cave',      label: 'Cave',      desc: 'Vins & scan' },
+  { id: 'cocktails', label: 'Cocktails', desc: 'Idées selon mon bar' },
   { id: 'budget',    label: 'Budget',    desc: 'Coût des repas' },
   { id: 'nutrition', label: 'Nutrition', desc: 'Calories & santé' },
   { id: 'partage',   label: 'Partage',   desc: 'Recettes entre comptes' },
@@ -59,6 +62,7 @@ const TITLES = {
   partage:      'Partage de recettes',
   nutrition:    'Nutrition & santé',
   cave:         'Ma cave',
+  cocktails:    'Cocktails',
 }
 
 const CSS = `
@@ -130,7 +134,7 @@ export default function AppLayout() {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [backing, setBacking]   = useState(false)
 
-  const ADMIN_EMAIL = 'gerald.thevoz@pm.me'
+  const ADMIN_EMAIL = process.env.REACT_APP_ADMIN_EMAIL || 'gerald.thevoz@pm.me'
 
   // La page courante est dans l'adresse (#cave) : bouton retour et rechargement fonctionnent
   useEffect(function() {
@@ -171,7 +175,7 @@ export default function AppLayout() {
   async function doBackup() {
     setBacking(true)
     try {
-      var tables = ['recipes', 'stock', 'ingredient_prices', 'meal_plan', 'meal_plan_recipes', 'ingredient_nutrition', 'user_preferences', 'share_codes', 'wines', 'wine_movements']
+      var tables = ['recipes', 'stock', 'ingredient_prices', 'meal_plan', 'meal_plan_recipes', 'ingredient_nutrition', 'user_preferences', 'share_codes', 'wines', 'wine_movements', 'wine_tastings', 'cocktail_favorites', 'cocktail_lists']
       var backup = { date: new Date().toISOString(), user: user.email, data: {} }
       for (var table of tables) {
         var { data } = await supabase.from(table).select('*').eq('user_id', user.id)
@@ -205,6 +209,7 @@ export default function AppLayout() {
     partage:      <PartageePage />,
     nutrition:    <NutritionPage />,
     cave:         <CavePage />,
+    cocktails:    <CocktailsPage />,
   }
 
   var inMore = MORE.some(function(m) { return m.id === page })
