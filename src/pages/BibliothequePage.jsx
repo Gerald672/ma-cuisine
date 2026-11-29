@@ -857,7 +857,7 @@ export default function BibliothequePage() {
 
   const S = { input: { width: '100%', padding: '8px 12px', border: '0.5px solid #ddd', borderRadius: '8px', fontSize: '13px', outline: 'none', boxSizing: 'border-box', background: '#F6F8F2', color: 'inherit' } }
   const overlay = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 50, padding: '1rem', overflowY: 'auto' }
-  const modalBox = { background: 'white', borderRadius: '16px', width: '100%', maxWidth: '560px', marginTop: '1rem', marginBottom: '1rem', overflow: 'hidden' }
+  const modalBox = { background: 'white', borderRadius: '16px', width: '100%', maxWidth: '560px', marginTop: '1rem', marginBottom: '1rem', overflowX: 'hidden', overflowY: 'auto', maxHeight: 'calc(100vh - 4rem)', overscrollBehavior: 'contain' }
 
   // -- Rendu ------------------------------------------------------------------
 

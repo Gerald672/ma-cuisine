@@ -11,6 +11,12 @@ style.textContent = `
   h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.005em; }
   input, select, button, textarea { font-family: inherit; }
   button { cursor: pointer; }
+  /* Ascenseurs bien visibles (fenêtres, listes, page) */
+  * { scrollbar-width: thin; scrollbar-color: #2F6B4A #E3EDE2; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: #E3EDE2; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb { background: #2F6B4A; border-radius: 8px; border: 2px solid #E3EDE2; min-height: 40px; }
+  ::-webkit-scrollbar-thumb:hover { background: #1F4A33; }
   :focus-visible { outline: 2px solid var(--caramel); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 `
