@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
+import ImportPdf from '../components/ImportPdf'
 import CollectionsView, { AddToCollectionModal } from '../components/Collections'
 
 // --- Constantes ---------------------------------------------------------------
@@ -708,6 +709,32 @@ export default function BibliothequePage() {
     setImporting(false)
   }
 
+  // -- Import PDF ---------------------------------------------------------------
+
+  function formDepuisPdf(r) {
+    return { ...EMPTY_FORM, title: r.title || '', source: r.source || '', emoji: r.emoji || '🍳', time_prep: r.time_prep || '', time_cook: r.time_cook || '', time: (r.time_prep || 0) + (r.time_cook || 0) || 30, cats: r.cats || [], servings: r.servings || 4, ingredients: r.ingredients || [], steps: r.steps || [], notes: r.notes || '', nutrition: r.nutrition || null }
+  }
+  function ouvrirDepuisPdf(r) {
+    setForm(formDepuisPdf(r)); setShowImport(false); setEditingId(null); setShowEdit(true)
+  }
+  async function toutImporterPdf(liste) {
+    const lignes = liste.map(r => {
+      const f = formDepuisPdf(r)
+      const autoCost = computeCost(f.ingredients, priceMap)
+      return {
+        user_id: user.id, title: f.title, source: f.source, url: '', emoji: f.emoji,
+        time_prep: parseInt(f.time_prep) || null, time_cook: parseInt(f.time_cook) || null, time: f.time,
+        cost: autoCost !== null ? autoCost : 0, cats: f.cats, tags: [], servings: f.servings,
+        ingredients: f.ingredients, steps: f.steps, notes: f.notes, nutrition: f.nutrition,
+        photo_url: '', rating: 0, cook_count: 0
+      }
+    })
+    const { error } = await supabase.from('recipes').insert(lignes)
+    if (error) throw new Error('Enregistrement impossible : ' + error.message)
+    loadRecipes()
+    return lignes.length
+  }
+
   // -- Sauvegarde -------------------------------------------------------------
 
   async function saveRecipe() {
@@ -964,7 +991,7 @@ export default function BibliothequePage() {
           </div>
         </div>
         <button onClick={() => { setShowImport(true); setImportError(''); setImportUrl('') }}
-          style={{ background: 'white', color: '#2F6B4A', border: '0.5px solid #2F6B4A', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', cursor: 'pointer', fontWeight: '500' }}>🔗 Importer URL</button>
+          style={{ background: 'white', color: '#2F6B4A', border: '0.5px solid #2F6B4A', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', cursor: 'pointer', fontWeight: '500' }}>🔗 Importer (URL / PDF)</button>
         <button onClick={openNew}
           style={{ background: '#2F6B4A', color: 'white', border: 'none', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', cursor: 'pointer', fontWeight: '500' }}>+ Nouvelle</button>
       </div>
@@ -1083,7 +1110,7 @@ export default function BibliothequePage() {
       {showImport && (
         <div style={{ ...overlay, alignItems: 'center' }}>
           <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', width: '100%', maxWidth: '480px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '500', marginBottom: '6px' }}>Importer une recette par URL</h3>
+            <h3 style={{ fontSize: '16px', fontWeight: '500', marginBottom: '6px' }}>Importer une recette</h3>
             <p style={{ fontSize: '13px', color: '#888', marginBottom: '1rem' }}>L'IA lit la page et extrait automatiquement tous les détails.</p>
             <input value={importUrl} onChange={e => setImportUrl(e.target.value)} placeholder="https://..." style={{ ...S.input, marginBottom: '8px' }} />
             {importError && <div style={{ background: '#FCEBEB', color: '#791F1F', padding: '10px', borderRadius: '8px', fontSize: '13px', marginBottom: '8px' }}>{importError}</div>}
@@ -1095,6 +1122,7 @@ export default function BibliothequePage() {
                 {importing ? '⏳ Analyse...' : 'Analyser'}
               </button>
             </div>
+            <ImportPdf onOuvrir={ouvrirDepuisPdf} onToutImporter={toutImporterPdf} />
           </div>
         </div>
       )}
