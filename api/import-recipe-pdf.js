@@ -19,6 +19,7 @@ async function utilisateur(req) {
   })
   return r.ok ? await r.json() : null
 }
+const UNITES = ['g', 'kg', 'ml', 'L', 'unité(s)', 'sachet(s)', 'boîte(s)', 'c. à soupe', 'c. à café', 'pincée']
 const court = (s, n) => String(s == null ? '' : s).slice(0, n)
 const nombre = (v, d) => { const x = parseFloat(v); return isFinite(x) ? x : d }
 
@@ -33,7 +34,7 @@ Réponds UNIQUEMENT avec un objet JSON valide (sans markdown, sans backticks) :
   "time_cook": minutes_entier_ou_null,
   "servings": nombre_portions_entier,
   "cats":["parmi: vegan, vegetarien, rapide, economique, dessert, plat, entree, soupe"],
-  "ingredients":[{"name":"nom en minuscules","qty":quantite_nombre,"unit":"g ou kg ou ml ou L ou unite(s) ou sachet(s) ou c.s. ou c.c."}],
+  "ingredients":[{"name":"nom en minuscules","qty":quantite_nombre,"unit":"UNE valeur parmi : g, kg, ml, L, unité(s), sachet(s), boîte(s), c. à soupe, c. à café, pincée"}],
   "steps":["étape 1 complète","étape 2 complète"],
   "notes":"conseils ou variantes mentionnés",
   "nutrition":{"calories":kcal_par_portion,"proteines":g,"glucides":g,"lipides":g,"fibres":g_ou_null,"sel":g_ou_null}
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
       servings: Math.max(1, Math.round(nombre(x.servings, 4))),
       cats: (Array.isArray(x.cats) ? x.cats : []).map(c => court(c, 30)).slice(0, 6),
       ingredients: (Array.isArray(x.ingredients) ? x.ingredients : []).slice(0, 80).map(i => ({
-        name: court(i && i.name, 120).trim().toLowerCase(), qty: nombre(i && i.qty, 0), unit: court(i && i.unit, 20)
+        name: court(i && i.name, 120).trim().toLowerCase(), qty: nombre(i && i.qty, 0), unit: UNITES.includes(i && i.unit) ? i.unit : 'unité(s)'
       })).filter(i => i.name),
       steps: (Array.isArray(x.steps) ? x.steps : []).slice(0, 40).map(s => court(s, 1500)).filter(Boolean),
       notes: court(x.notes, 1500),

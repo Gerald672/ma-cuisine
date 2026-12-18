@@ -701,11 +701,13 @@ export default function BibliothequePage() {
     setImporting(true); setImportError('')
     try {
       const resp = await fetch('/api/import-recipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: importUrl }) })
-      if (!resp.ok) throw new Error()
-      const recipe = await resp.json()
-      setForm({ title: recipe.title || '', source: recipe.source || '', url: importUrl, emoji: recipe.emoji || '🍳', time: recipe.time || 30, cost: recipe.cost || 0, cats: recipe.cats || [], tags: recipe.tags || [], servings: recipe.servings || 4, ingredients: recipe.ingredients || [], steps: recipe.steps || [], notes: recipe.notes || '', photo_url: recipe.photo_url || '', nutrition: recipe.nutrition || null })
+      const recipe = await resp.json().catch(() => ({}))
+      if (!resp.ok) throw new Error(recipe.error === 'page_inaccessible'
+        ? 'Ce site refuse la lecture automatique. Ouvre la recette, enregistre-la en PDF (Imprimer > PDF) et importe-la avec « Choisir un PDF » ci-dessous.'
+        : recipe.error === 'pas_de_recette' ? 'Je ne trouve pas de recette complète sur cette page.' : '')
+      setForm({ title: recipe.title || '', source: recipe.source || '', url: importUrl, emoji: recipe.emoji || '🍳', time: recipe.time || 30, time_prep: recipe.time_prep || '', time_cook: recipe.time_cook || '', cost: recipe.cost || 0, cats: recipe.cats || [], tags: recipe.tags || [], servings: recipe.servings || 4, ingredients: recipe.ingredients || [], steps: recipe.steps || [], notes: recipe.notes || '', photo_url: recipe.photo_url || '', nutrition: recipe.nutrition || null })
       setShowImport(false); setEditingId(null); setShowEdit(true)
-    } catch { setImportError('Impossible d\'analyser cette URL. Tu peux saisir la recette manuellement.') }
+    } catch (e) { setImportError((e && e.message) || 'Impossible d\'analyser cette URL. Tu peux saisir la recette manuellement.') }
     setImporting(false)
   }
 
