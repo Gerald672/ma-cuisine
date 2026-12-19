@@ -104,7 +104,7 @@ export default function CoursesPage() {
   const [recipes, setRecipes]   = useState([])
   const [stock, setStock]       = useState([])
   const [selected, setSelected] = useState(new Set())
-  const [persons, setPersons]   = useState(2)
+  const [persons, setPersons]   = useState(0) // 0 = selon la recette (portions d'origine)
   const [checked, setChecked]   = useState(new Set())
   const [loading, setLoading]   = useState(true)
   const [checkedNeutral, setCheckedNeutral] = useState(new Set())
@@ -207,13 +207,14 @@ export default function CoursesPage() {
     setChecked(c => { const n = new Set(c); n.has(name) ? n.delete(name) : n.add(name); return n })
   }
 
-  const factor = persons / 2
-
+  // Les quantités d'une recette sont données pour r.servings personnes :
+  // on les ramène au nombre choisi (ou on les garde telles quelles si « selon la recette »).
   const needed = {}
   recipes.filter(r => selected.has(r.id)).forEach(r => {
-    (r.ingredients || []).forEach(ing => {
+    const ratio = persons > 0 ? persons / (r.servings || 2) : 1
+    ;(r.ingredients || []).forEach(ing => {
       if (!needed[ing.name]) needed[ing.name] = { name: ing.name, qty: 0, unit: ing.unit }
-      needed[ing.name].qty += (ing.qty || 0) * factor
+      needed[ing.name].qty += (ing.qty || 0) * ratio
     })
   })
 
@@ -623,7 +624,7 @@ export default function CoursesPage() {
               <div style={{ fontSize: '20px' }}>{r.emoji}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '12px', fontWeight: '500', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</div>
-                <div style={{ fontSize: '11px', color: '#888' }}>{r.time} min</div>
+                <div style={{ fontSize: '11px', color: '#888' }}>{r.time} min · {r.servings || 2} pers.</div>
               </div>
             </div>
           ))}
@@ -632,8 +633,10 @@ export default function CoursesPage() {
           <label style={{ fontSize: '12px', color: '#666' }}>Personnes :</label>
           <select value={persons} onChange={e => setPersons(parseInt(e.target.value))}
             style={{ padding: '6px 10px', border: '0.5px solid #ddd', borderRadius: '6px', fontSize: '13px' }}>
-            {[1,2,3,4,6,8].map(n => <option key={n} value={n}>{n}</option>)}
+            <option value={0}>Selon la recette</option>
+            {[1,2,3,4,5,6,7,8,9,10,12].map(n => <option key={n} value={n}>{n}</option>)}
           </select>
+          <span style={{ fontSize: '11px', color: '#888' }}>{persons > 0 ? 'Toutes les recettes sont ramenées à ' + persons + ' pers.' : 'Chaque recette pour son nombre de personnes'}</span>
         </div>
       </div>
 
